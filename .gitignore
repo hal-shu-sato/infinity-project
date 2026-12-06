@@ -4,3 +4,6 @@ _site
 
 .vscode
 *.bat
+
+# GitHub Pages builds from its own pinned environment, not from a lockfile
+Gemfile.lock
