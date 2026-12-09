@@ -13,7 +13,7 @@ jobs:
   compare:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
       # Keeps one open issue while the github-pages version that GitHub Pages runs
       # differs from the one the Gemfile pins, and closes it once they match again.
       - run: |
