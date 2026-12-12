@@ -9,3 +9,6 @@ updates:
     directory: '/' # Location of package manifests
     schedule:
       interval: 'weekly'
+    # 公開直後の版は乗っ取りに気づかれる前のことがあるので、自動マージの前に寝かせる
+    cooldown:
+      default-days: 3
