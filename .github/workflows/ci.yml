@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      # GitHub Pages は自分の固定環境でビルドするので、Pages より新しい github-pages を
+      # Gemfile で先取りしても、手元で通るだけで本番の見た目は確かめられない。
+      # Pages が追いつくまで落として、Dependabot の PR をマージさせない。
+      - name: Gemfile の github-pages が GitHub Pages の版を超えていない
+        run: |
+          pages=$(curl -fsS https://pages.github.com/versions.json | jq -r '."github-pages"')
+          pinned=$(sed -nE 's/^gem "github-pages", "~> ([0-9]+)".*/\1/p' Gemfile)
+          [ -n "$pages" ] && [ -n "$pinned" ] || { echo "could not read versions (pages='$pages' pinned='$pinned')" >&2; exit 1; }
+          echo "GitHub Pages: $pages / Gemfile: ~> $pinned"
+          [ "$pinned" -le "$pages" ] || { echo "::error::Gemfile pins github-pages ~> $pinned but GitHub Pages runs $pages" >&2; exit 1; }
+      - uses: ruby/setup-ruby@v1.349.0
+        with:
+          ruby-version: '3.3'
+      # Gemfile.lock は git に入れない（Pages は自前の環境でビルドする）のでキャッシュは使わない。
+      - run: bundle install
+      - run: bundle exec jekyll build
